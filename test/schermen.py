@@ -32,7 +32,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome') if False else p.chromium.launch(); c=b.new_context(viewport=dict(width=1280,height=800),has_touch=True); g=c.new_page(); err=[]
     g.on('pageerror',lambda e:err.append('PAGE '+str(e)[:300])); g.on('console',lambda m:m.type=='error' and 'ERR_' not in m.text and '404' not in m.text and err.append(m.text[:300]))
     c.route('https://api.open-meteo.com/**',weer); c.route('https://api.spotify.com/**',spot); c.route('https://accounts.spotify.com/**',lambda r:r.fulfill(json=dict(access_token='a',refresh_token='r2',expires_in=3600),headers={'Access-Control-Allow-Origin':'*'}))
-    g.add_init_script("window.__zeg=[];window.fully={textToSpeech:(t,l)=>__zeg.push(t),stopTextToSpeech(){} }")
+    g.add_init_script("window.fully={}")
     S=lambda n:g.screenshot(path=f'/tmp/s_{n}.png')
     over=lambda n:(lambda r:r and err.append(f'{n} OVERLOOP {r}'))(g.evaluate("""()=>{const o=[];const d=document.querySelector('#scherm');for(const e of d.querySelectorAll('*')){if(e.closest('svg')||e.closest('.rol')&&!e.classList.contains('rol'))continue;const r=e.getBoundingClientRect();if(r.width&&(r.right>1281||r.bottom>801||r.left<-1||r.top<-1)){o.push(e.tagName+'.'+e.className+' '+Math.round(r.right)+','+Math.round(r.bottom)+' '+e.textContent.slice(0,20))}
       if(!e.classList.contains('rol')&&!e.classList.contains('kort')&&(e.classList.contains('kaart')||e.classList.contains('kol')||e.classList.contains('kn')||e.classList.contains('speler'))&&(e.scrollHeight>e.clientHeight+3||e.scrollWidth>e.clientWidth+3))o.push('binnen '+e.className+' '+e.scrollWidth+'/'+e.clientWidth+' '+e.scrollHeight+'/'+e.clientHeight+' '+e.textContent.slice(0,25))}return o.slice(0,4)}"""))
@@ -56,7 +56,7 @@ with sync_playwright() as p:
         if i in('x01','hoog','een21'):
             for k in ('pijl','bord'): A('invoer',k); g.wait_for_timeout(80); over(i+k); S('sp_'+i+k)
             A('invoer','pijl'); A('maal','3'); A('gooi','T20'); g.wait_for_timeout(100); over(i+'na')
-            if i=='x01': assert '441' in g.inner_text('.speler.nu'); S('x01_na1'); assert any('Zestig' in z for z in g.evaluate('__zeg')),g.evaluate('__zeg')
+            if i=='x01': assert '441' in g.inner_text('.speler.nu'); S('x01_na1')
             A('terugpijl'); 
             if i=='x01': assert '501' in g.inner_text('.speler.nu')
             A('invoer','totaal'); A('typ','8'); A('typ','1'); A('totaal'); g.wait_for_timeout(100); over(i+'tot')

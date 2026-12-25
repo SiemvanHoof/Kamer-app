@@ -1,5 +1,5 @@
 // Schermen voor darts: spel kiezen, spelen, uitslag en statistieken.
-import { esc, ic, inst, lees, bewaar, wis, getal, komma, spreek, zegTekst } from './basis.js';
+import { esc, ic, inst, lees, bewaar, wis, getal, komma, zegTekst } from './basis.js';
 import { SPELLEN, VOLGORDE, SH, CR, HALVE, RING, nieuw, speel, terug, botPijl, pak, uitpak, naam, punten, lees as leesPijl, route, kanTotaal, groot } from './spellen.js';
 import { bereken, eenheid } from './stats.js';
 import { sp as muziek, wieIs } from './spotify.js';
@@ -25,7 +25,7 @@ export function kiezen() {
     <div class="kaart rol" data-k="kies"><span class="g s6">Wie spelen er mee?</span><div class="rooster c2" style="gap:8px">${inst.spelers.map((n, i) => KN('kiesMee', i, `<span class="kort">${esc(n)}</span>`, mee.includes(i) ? 'aan' : '')).join('')}${g.geenBot ? '' : KN('kiesBot', '', 'Computer', bot ? 'aan' : '')}</div>
       ${bot ? `<div><div class="rij"><span class="g s6 w">Niveau computer</span><span class="s6" id="nivt">${inst.botNiveau} van 10, ±${NIVEAU[inst.botNiveau]} per beurt</span></div><input type="range" min="1" max="10" value="${inst.botNiveau}" data-i="niveau" aria-label="Niveau computer"></div>` : ''}
       ${kies.id === 'x01' ? keuze('Startscore', 'start', [301, 501, 701]) + keuze('Legs om te winnen', 'legs', [1, 2, 3, 5]) + `<div class="rij"><span class="s6 w">Dubbel uit</span>${sch('kiesDubbel', '', kies.dubbel, 'Dubbel uit')}</div>` : ''}
-      <div class="rij"><span class="s6 w">Stem</span>${sch('inst', 'stem', inst.stem, 'Stem')}</div><span class="w"></span>${KN('start', '', 'Start spel', 'aan groot')}</div></div>`;
+      <span class="w"></span>${KN('start', '', 'Start spel', 'aan groot')}</div></div>`;
 }
 Object.assign(A, {
   kiesSpel(x) { kies.id = x; bewaar('kies', kies); teken(); },
@@ -72,8 +72,7 @@ Object.assign(A, {
 function doe(e) {
   clearTimeout(tijd);
   if (e.t === 'e' && muziek.nu?.speelt && muziek.nu.id && !/\s|\|/.test(muziek.nu.id)) e = { ...e, tr: muziek.nu.id };
-  spel.log.push(e); bewaarSpel(); const s = speel(spel);
-  const z = zegTekst(s.zeg); gezegd = z || zegTekst(s.zeg, true); if (inst.stem && z) spreek(z);
+  spel.log.push(e); bewaarSpel(); gezegd = zegTekst(speel(spel).zeg);
   if (T.scherm === 'spel') teken(); plan();
 }
 export function plan() { // computer laten gooien en beurten vanzelf afsluiten
@@ -169,7 +168,7 @@ export function spelen() {
   if (!spel) return kiezen();
   const s = speel(spel), g = SPELLEN[spel.id], [l, r, b] = SCH[g.invoer](s), bot = s.sp[s.c].bot;
   const info = s.id === 'x01' ? `${s.opt.start}, eerste tot ${s.opt.legs}` : g.oefen ? s.sp[0].pijlen + ' pijlen' : s.id === 'hoog' ? `Ronde ${Math.min(10, s.ronde)} van 10` : s.id === 'halve' ? `Ronde ${Math.min(8, s.ronde)} van 8` : s.id === 'golf' ? `Hole ${Math.min(9, s.ronde)} van 9` : 'Ronde ' + s.ronde;
-  return `<div class="rij" style="height:52px;flex:none"><button class="kn vk vl" data-a="stopspel" aria-label="Terug, spel blijft bewaard">${ic('terug')}</button><h1 style="font-size:26px">${esc(s.id === 'x01' ? s.opt.start + (s.opt.dubbel ? ', dubbel uit' : '') : g.naam)}</h1>${KN('weg', '', g.oefen ? 'Klaar met oefenen' : 'Spel stoppen', 'leeg')}<span class="w"></span><button class="stem ${inst.stem ? '' : 'uitst'}" data-a="inst" data-x="stem" aria-label="Stem ${inst.stem ? 'aan' : 'uit'}">${ic('volume')}<span class="kort">${esc(gezegd || zegTekst(s.zeg, true) || 'Gooi maar')}</span></button><span class="g s6">${esc(info)}</span></div>
+  return `<div class="rij" style="height:52px;flex:none"><button class="kn vk vl" data-a="stopspel" aria-label="Terug, spel blijft bewaard">${ic('terug')}</button><h1 style="font-size:26px">${esc(s.id === 'x01' ? s.opt.start + (s.opt.dubbel ? ', dubbel uit' : '') : g.naam)}</h1>${KN('weg', '', g.oefen ? 'Klaar met oefenen' : 'Spel stoppen', 'leeg')}<span class="w"></span><span class="s6 kort" role="status" style="font-size:20px;max-width:640px">${esc(gezegd || zegTekst(s.zeg) || 'Gooi maar')}</span><span class="g s6">${esc(info)}</span></div>
   <div class="rij uit w" style="gap:20px">${l}<div class="kol" style="gap:10px;width:${b}px;flex:none;${bot ? 'pointer-events:none;opacity:.45' : ''}" ${bot ? 'inert' : ''}>${r}</div></div>`;
 }
 export function uitslagScherm() {

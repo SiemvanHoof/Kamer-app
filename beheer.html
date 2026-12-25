@@ -31,7 +31,7 @@ button,.k{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 
 import { hash } from './js/basis.js';
 const $ = (x) => document.querySelector(x), basis = location.href.replace(/beheer\.html.*$/, ''), f = $('#f');
 $('#uri').textContent = basis;
-const O = { darts: 'Darts', muziek: 'Muziek', wekker: 'Wekker en timers', agenda: 'Agenda en weer', nacht: "'s Nachts donkerder", stem: 'Stem aan', stemPijl: 'Stem: punten per pijl', stemBeurt: 'Stem: totaal per beurt', stemOver: 'Stem: wat je nog moet', stemTip: 'Stem: tip om uit te gooien', stemWie: 'Stem: wie aan de beurt is', autoVerder: 'Beurt sluit vanzelf' };
+const O = { darts: 'Darts', muziek: 'Muziek', wekker: 'Wekker en timers', agenda: 'Agenda en weer', nacht: "'s Nachts donkerder", autoVerder: 'Beurt sluit vanzelf' };
 $('#ond').innerHTML = Object.entries(O).map(([k, l]) => `<label>${l}<input type="checkbox" data-o="${k}" checked disabled></label>`).join('');
 $('#mee').onchange = (e) => document.querySelectorAll('[data-o]').forEach((x) => { x.disabled = !e.target.checked; });
 try { $('#ip').value = localStorage.getItem('beheer.ip') || ''; } catch { /* */ }

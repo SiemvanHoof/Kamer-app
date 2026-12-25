@@ -9,7 +9,7 @@ Zet deze map in een GitHub-repository en ga naar Settings > Pages. Kies bij Bran
 
 ### 2. Tablet op slot met Fully Kiosk Browser
 1. Installeer Fully Kiosk Browser op de tablet en vul als Start URL het adres van de app in.
-2. Zet aan: Keep Screen On, Autoplay (voor de wekker), Launch on Boot, Enable JavaScript Interface (Advanced Web Settings, voor de stem en het starten van Spotify) en File Upload (voor foto's).
+2. Zet aan: Keep Screen On, Autoplay (voor de wekker), Launch on Boot, Enable JavaScript Interface (Advanced Web Settings, voor het starten van Spotify) en File Upload (voor foto's).
 3. Zet Remote Administration aan en kies een wachtwoord.
 4. Zet als laatste Kiosk Mode aan. Kies eerst een pincode en onthoud het uitgangsgebaar.
 

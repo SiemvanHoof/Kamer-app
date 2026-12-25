@@ -1,4 +1,4 @@
-// Gedeelde hulpjes: opslag, iconen, tekst veilig maken, stem.
+// Gedeelde hulpjes: opslag, iconen, tekst veilig maken.
 export const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const lees = (k, v) => { try { const x = localStorage.getItem('kamer.' + k); return x == null ? v : JSON.parse(x); } catch { return v; } };
 export const bewaar = (k, v) => { try { localStorage.setItem('kamer.' + k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -14,7 +14,7 @@ export const datum = (d = new Date()) => { const x = DAG[d.getDay()] + ' ' + d.g
 export const iso = (d) => d.getFullYear() + '-' + twee(d.getMonth() + 1) + '-' + twee(d.getDate());
 export async function hash(x) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kamer-app:' + x)); return [...new Uint8Array(b)].map((v) => v.toString(16).padStart(2, '0')).join(''); }
 
-export const STANDAARD = { spelers: ['Speler 1', 'Speler 2'], pin: '', rust: 3, rustDarts: 20, nachtVan: '23:00', nachtTot: '07:00', nacht: true, plek: { naam: 'De Bilt', lat: 52.11, lon: 5.18 }, stem: true, stemPijl: true, stemBeurt: true, stemOver: true, stemTip: true, stemWie: true, autoVerder: true, botNiveau: 5, spotifyId: '', darts: true, muziek: true, wekker: true, agenda: true, fotoWissel: 60 };
+export const STANDAARD = { spelers: ['Speler 1', 'Speler 2'], pin: '', rust: 3, rustDarts: 20, nachtVan: '23:00', nachtTot: '07:00', nacht: true, plek: { naam: 'De Bilt', lat: 52.11, lon: 5.18 }, autoVerder: true, botNiveau: 5, spotifyId: '', darts: true, muziek: true, wekker: true, agenda: true, fotoWissel: 60 };
 export const inst = { ...STANDAARD, ...lees('inst', {}) };
 export const zet = (x) => { Object.assign(inst, x); bewaar('inst', inst); };
 
@@ -28,18 +28,9 @@ const P = {
 const VOL = { play: 'M7 4l13 8-13 8z', pauze: 'M6 4h4v16H6zM14 4h4v16h-4z', volg: 'M5 5l10 7-10 7zM17 5h3v14h-3z', vorig: 'M19 5L9 12l10 7zM4 5h3v14H4z' };
 export const ic = (n, s = 24) => VOL[n] ? `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="${VOL[n]}"/></svg>` : `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
 
-// Stem: Fully Kiosk heeft een eigen stem; in een gewone browser gebruiken we die van de browser.
 export const kiosk = () => typeof window !== 'undefined' && window.fully ? window.fully : null;
-export function spreek(tekst) {
-  if (!tekst) return;
-  const f = kiosk();
-  try {
-    if (f?.textToSpeech) { f.stopTextToSpeech?.(); f.textToSpeech(tekst, 'nl_NL'); return; }
-    const s = window.speechSynthesis; if (!s) return;
-    s.cancel(); const u = new SpeechSynthesisUtterance(tekst); u.lang = 'nl-NL'; u.voice = s.getVoices().find((v) => v.lang.startsWith('nl')) || null; u.rate = 1.05; s.speak(u);
-  } catch { /* zonder stem speel je gewoon verder */ }
-}
-export const zegTekst = (z, alles) => z.filter((x) => alles || ({ pijl: inst.stemPijl, beurt: inst.stemBeurt, over: inst.stemOver, tip: inst.stemTip, wie: inst.stemWie })[x.k]).map((x) => x.x).join(' ');
+// Korte melding tijdens het spel; de uitgooitip staat al groot in beeld
+export const zegTekst = (z) => z.filter((x) => x.k !== 'tip').map((x) => x.x).join(' ');
 
 // Foto's staan alleen op de tablet zelf (IndexedDB)
 const db = () => new Promise((ok, nee) => { const r = indexedDB.open('kamer', 1); r.onupgradeneeded = () => r.result.createObjectStore('foto', { autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => nee(r.error); });
