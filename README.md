@@ -5,7 +5,7 @@ App voor een Galaxy Tab A9+ aan de muur: darts, muziek via Spotify, wekker, time
 ## Installeren
 
 ### 1. Online zetten
-Zet deze map in een GitHub-repository en ga naar Settings > Pages. Kies bij Branch `main` en `/ (root)`. Na een paar minuten staat de app op `https://JOUWNAAM.github.io/kamer-app/`.
+Zet deze map in een GitHub-repository en ga naar Settings > Pages. Kies bij Branch `main` en `/ (root)`. Na een paar minuten staat de app op (let op de hoofdletter K) `https://siemvanhoof.github.io/Kamer-app/`.
 
 ### 2. Tablet op slot met Fully Kiosk Browser
 1. Installeer Fully Kiosk Browser op de tablet en vul als Start URL het adres van de app in.
