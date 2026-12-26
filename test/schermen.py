@@ -50,16 +50,16 @@ with sync_playwright() as p:
     for d in '2468': A('pin',d); g.wait_for_timeout(60)
     g.wait_for_timeout(400); assert not g.evaluate("document.querySelector('#scherm').inert")
     A('ga','darts'); S('darts'); over('darts')
-    ids=['x01','cricket','klok','shanghai','bob','dubbels','hoog','halve','killer','een21','golf','bke']
+    ids=['x01','cricket','klok','shanghai','bob','dubbels','hoog','halve','killer','een21','golf','bke','enkels','rond','wuit']
     for i in ids:
-        A('kiesSpel',i); over('kies '+i); A('start'); g.wait_for_timeout(150); over(i); S('sp_'+i)
-        if i in('x01','hoog','een21'):
+        A('kiesSpel',i); g.wait_for_timeout(60); over('opzet '+i); S('op_'+i); A('start'); g.wait_for_timeout(150); over(i); S('sp_'+i)
+        if i in('x01','hoog','een21','wuit'):
             for k in ('pijl','bord'): A('invoer',k); g.wait_for_timeout(80); over(i+k); S('sp_'+i+k)
             A('invoer','pijl'); A('maal','3'); A('gooi','T20'); g.wait_for_timeout(100); over(i+'na')
             if i=='x01': assert '441' in g.inner_text('.speler.nu'); S('x01_na1')
             A('terugpijl'); 
             if i=='x01': assert '501' in g.inner_text('.speler.nu')
-            A('invoer','totaal'); A('typ','8'); A('typ','1'); A('totaal'); g.wait_for_timeout(100); over(i+'tot')
+            A('invoer','totaal'); A('typ','8' if i!='wuit' else '1'); A('typ','1'); A('totaal'); g.wait_for_timeout(100); over(i+'tot'); g.locator('[data-a=uitMet]').count() and S('vraag') is None and A('uitMet')
         elif i=='bob': A('bob','1'); g.wait_for_timeout(100); over(i+'na')
         elif i=='shanghai': A('gooi','20'); A('gooi','D20'); g.wait_for_timeout(80); over('sh2'); S('sh2'); A('gooi','T20'); g.wait_for_timeout(1900); S('uitslag'); over('uitslag'); assert 'Shanghai!' in g.inner_text('#scherm'); A('naardarts'); continue
         else: g.locator('.kn.dik[data-a="gooi"], .rooster [data-a="gooi"]').first.click(); g.wait_for_timeout(100); over(i+'na')
@@ -70,7 +70,20 @@ with sync_playwright() as p:
     # herladen: spel blijft
     g.reload(); g.wait_for_timeout(500); A('wek1'); [ (A('pin',d),g.wait_for_timeout(60)) for d in '2468']; g.wait_for_timeout(500); assert g.locator('.speler').count()==2; A('weg')
     A('ga','stats'); 
-    for x in ['Overzicht','Pijlen','Uitgooien','Per spel','Records']: A('statTab',x); g.wait_for_timeout(60); over(x); S('st_'+x.replace(' ',''))
+    for x in ['Overzicht','Pijlen','Uitgooien','Per spel','Records','Potjes']: A('statTab',x); g.wait_for_timeout(60); over(x); S('st_'+x.replace(' ',''))
+    A('kijk'); g.wait_for_timeout(80); over('oud potje'); S('oud'); A('naarstats'); A('statPer'); A('statPer'); A('statSt'); g.wait_for_timeout(80); over('filter'); A('statTab','Overzicht')
+    # sets, beste van, eigen score, 3 spelers, beurt verbeteren, hele leg uit
+    g.evaluate("()=>{const i=JSON.parse(localStorage['kamer.inst']);i.spelers=['Siem','Tim','Papa'];localStorage['kamer.inst']=JSON.stringify(i)}"); g.reload(); g.wait_for_timeout(500); A('wek1'); [ (A('pin',d),g.wait_for_timeout(60)) for d in '2468']; g.wait_for_timeout(500); A('ga','darts'); A('kiesSpel','x01')
+    A('kiesOpt','soort:beste'); A('tel','sets:1'); g.fill('[data-i=start]','170'); g.press('[data-i=start]','Tab'); A('kiesBot'); A('kiesMee','1'); A('omhoog','1'); A('omhoog','1'); g.wait_for_timeout(80); over('opzet vol'); S('opzet_vol'); A('start')
+    ty=lambda t:([A('typ',d) for d in t],A('totaal'),g.wait_for_timeout(120))
+    ty('60'); 
+    if g.locator('[data-a=uitMet]').count(): over('dubbelvraag'); S('dubbelvraag'); A('uitMet','0')
+    g.wait_for_timeout(2300); ty('26'); 
+    if g.locator('[data-a=uitMet]').count(): A('uitMet','0')
+    g.wait_for_timeout(2300); g.locator('[data-a=fix]').first.click(); g.wait_for_timeout(80); over('fix'); S('fix'); ty('70'); assert '100' in g.inner_text('.speler.nu'); S('na_fix'); ty('100'); over('uitvraag'); S('uitvraag'); g.locator('[data-a=uitMet]').first.click(); g.wait_for_timeout(100); 
+    if g.locator('[data-a=uitDp]').count(): A('uitDp')
+    g.wait_for_timeout(200); over('leg uit'); S('leguit'); A('weg')
+    A('ga','darts'); A('kiesSpel','x01'); A('kiesMee','2'); A('start'); g.wait_for_timeout(100); over('drie'); S('drie'); A('invoer','bord'); g.wait_for_timeout(80); over('drie bord'); S('driebord'); A('weg'); A('ga','stats')
     A('ga','wekker'); S('wekker'); A('wkNieuw'); A('wkDag','1'); over('wkn'); A('wkBewaar'); A('timer','5'); g.wait_for_timeout(1200); over('wek'); S('wekker2')
     A('ga','agenda'); A('agNieuw'); over('agn'); g.fill('#agw','Training'); A('agBewaar'); over('ag'); S('agenda')
     A('ga','muziek'); S('muz_los'); A('ga','inst')
@@ -91,7 +104,7 @@ with sync_playwright() as p:
         if x=='Speelt nu': st['actief']=False; A('mp','speel'); g.wait_for_timeout(2200); assert not st['speelt']; assert 'PUT /me/player' in st['calls']; A('appar'); g.wait_for_timeout(300); over('app'); A('appar'); 
     A('jaar','0')
     for k in '012': over('jaar'+k); S('jaar'+k); g.locator('.jaar .kn.mt').click(); g.wait_for_timeout(100)
-    A('ga','start'); g.wait_for_timeout(300); over('start mini'); S('start2'); A('ga','darts'); A('kiesSpel','x01'); over('darts mini'); A('start'); g.wait_for_timeout(100); over('x01 mini'); 
+    A('ga','start'); g.wait_for_timeout(300); over('start mini'); S('start2'); A('ga','darts'); over('darts mini'); A('kiesSpel','x01'); over('opzet mini'); A('start'); g.wait_for_timeout(100); over('x01 mini'); 
     for k in ('pijl','bord','totaal'): A('invoer',k); g.wait_for_timeout(100); over('mini '+k); S('mini_'+k)
     assert '<b>x</b>' not in g.inner_html('#mini')
     # rust na stilte

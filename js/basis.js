@@ -14,8 +14,9 @@ export const datum = (d = new Date()) => { const x = DAG[d.getDay()] + ' ' + d.g
 export const iso = (d) => d.getFullYear() + '-' + twee(d.getMonth() + 1) + '-' + twee(d.getDate());
 export async function hash(x) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kamer-app:' + x)); return [...new Uint8Array(b)].map((v) => v.toString(16).padStart(2, '0')).join(''); }
 
-export const STANDAARD = { spelers: ['Speler 1', 'Speler 2'], pin: '', rust: 3, rustDarts: 20, nachtVan: '23:00', nachtTot: '07:00', nacht: true, plek: { naam: 'De Bilt', lat: 52.11, lon: 5.18 }, autoVerder: true, botNiveau: 5, spotifyId: '', darts: true, muziek: true, wekker: true, agenda: true, fotoWissel: 60 };
+export const STANDAARD = { spelers: ['Speler 1', 'Speler 2'], pin: '', rust: 3, rustDarts: 20, nachtVan: '23:00', nachtTot: '07:00', nacht: true, plek: { naam: 'De Bilt', lat: 52.11, lon: 5.18 }, autoVerder: true, botNiveau: 6, vraagDubbel: true, snel: '26 41 45 60 100 140', spotifyId: '', darts: true, muziek: true, wekker: true, agenda: true, fotoWissel: 60 };
 export const inst = { ...STANDAARD, ...lees('inst', {}) };
+if (lees('bot20', 0) !== 1) { const o = lees('inst', {}).botNiveau; if (o) { inst.botNiveau = [0, 4, 4, 5, 5, 6, 7, 9, 10, 13, 15][o] || 6; bewaar('inst', inst); } bewaar('bot20', 1); } // van tien naar twintig niveaus
 export const zet = (x) => { Object.assign(inst, x); bewaar('inst', inst); };
 
 const P = {
